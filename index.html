@@ -111,7 +111,7 @@ if (isOwner) {
   const enc = encodeURIComponent;
   const clean_link = "https://gift.shiranski.com/?c=" + code + "&n=" + enc(name) + (from ? "&f=" + enc(from) : "") + "&m=" + enc(msg);
   document.getElementById("owner").hidden = false;
-  document.getElementById("share").href = "https://wa.me/?text=" + enc("מחכה לך מתנה 🎁\n" + clean_link);
+  document.getElementById("share").href = "https://wa.me/?text=" + enc("מישהו אוהב אותך וקנה לך מתנה לארוחת שף אצל שירנסקי מארח 🎁\nנא ללחוץ על הטופס להשלמת הפרטים ושריון התאריך:\n" + clean_link);
   document.getElementById("copy").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(clean_link); e.currentTarget.textContent = "הקישור הועתק"; }
     catch (err) { prompt("הקישור לכרטיס:", clean_link); }
