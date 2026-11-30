@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F1E9">
+<meta name="theme-color" content="#0C0B0A">
 <link rel="icon" href="logo.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,10 +22,11 @@
 <style>
 /* כרטיס מתנת יום הולדת – כיוון א3 (מעטפה), 22.11.2026 */
 :root{
-  --bg:#F6F1E9; --bg-glow:#FBF7F1; --ink:#2B2522; --muted:#6B5F57;
-  --copper:#B4693E; --copper-dark:#8E4F2A; --sea:#1D3C4E; --paper:#FFFDF9;
+  --bg:#0C0B0A; --bg-glow:#1C1814; --ink:#F3EBDD; --muted:#BFB3A3;
+  --copper:#C9A55A; --copper-dark:#C9A55A; --sea:#8C2F39; --paper:#16130F;
   --env-flap:#E6D7C2; --env-liner:#DCC9AE; --env-back:#E2D2BB;
   --env-front:#F1E6D6; --env-side:#EADCC7; --env-bottom:#F4EADC;
+  --letter:#FFFDF9; --letter-star:#B4693E;
 }
 *{margin:0;box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -57,13 +58,13 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(32px,10v
 .from{font-size:13px;font-weight:500;color:var(--copper-dark);margin-top:28px}
 
 .gift{width:100%;margin-top:12px;display:flex;align-items:center;background:var(--paper);
-  border:1px solid rgba(180,105,62,.35);border-radius:20px;padding:18px 0;box-shadow:0 8px 20px -8px rgba(90,56,26,.16)}
+  border:1px solid rgba(201,165,90,.35);border-radius:20px;padding:18px 0;box-shadow:0 8px 20px -8px rgba(90,56,26,.16)}
 .opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 8px}
 .big{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:34px;line-height:1.15;color:var(--ink)}
 .sub{font-size:13px;line-height:1.35;font-weight:700;color:var(--muted);max-width:120px}
 .lbl{font-size:12px;line-height:1.3;font-weight:700;color:var(--copper-dark)}
 .or{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'Frank Ruhl Libre',serif;font-size:16px;color:var(--copper-dark)}
-.or::before,.or::after{content:"";width:1px;height:24px;background:rgba(180,105,62,.35)}
+.or::before,.or::after{content:"";width:1px;height:24px;background:rgba(201,165,90,.35)}
 .pick{font-size:13px;color:var(--muted);margin-top:10px}
 .valid{font-size:13px;color:var(--muted);margin-top:4px}
 
@@ -94,8 +95,8 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(32px,10v
     <polygon points="24,70 120,22 216,70" fill="var(--env-liner)" opacity=".55"/>
     <rect x="10" y="68" width="220" height="120" rx="10" fill="var(--env-back)"/>
     <g class="letter">
-      <rect x="42" y="28" width="156" height="118" rx="8" fill="var(--paper)" filter="url(#cardShadow)"/>
-      <path d="M120 52 Q122.3 69.7 138 70 Q122.3 70.3 120 88 Q117.7 70.3 102 70 Q117.7 69.7 120 52Z" fill="var(--copper)"/>
+      <rect x="42" y="28" width="156" height="118" rx="8" fill="var(--letter)" filter="url(#cardShadow)"/>
+      <path d="M120 52 Q122.3 69.7 138 70 Q122.3 70.3 120 88 Q117.7 70.3 102 70 Q117.7 69.7 120 52Z" fill="var(--letter-star)"/>
     </g>
     <g filter="url(#lift)">
       <path d="M10 78 L120 134 L230 78 L230 188 L10 188 Z" fill="var(--env-front)"/>
