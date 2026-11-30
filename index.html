@@ -53,7 +53,7 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 <body>
 <section class="owner" id="owner" hidden>
   <p class="owner-t">תודה! הכרטיס מוכן 🎁</p>
-  <p class="owner-s">זה מה ש<span id="ownerName">מקבל המתנה</span> יראה. אפשר לשלוח לו את הקישור בוואטסאפ או לשמור את הכרטיס כתמונה.</p>
+  <p class="owner-s">אפשר לשלוח את הקישור בוואטסאפ או לשמור את הכרטיס כתמונה.</p>
   <a class="wa" id="share" href="#" target="_blank" rel="noopener">שליחת הכרטיס בוואטסאפ</a>
   <button class="copy" id="copy" type="button">העתקת הקישור</button>
   <p class="owner-pay">התשלום על הערב יתואם איתך ישירות, אחרי הערב.</p>
@@ -115,7 +115,6 @@ if (isOwner) {
   const enc = encodeURIComponent;
   const clean_link = "https://gift.shiranski.com/?c=" + code + "&n=" + enc(name) + (from ? "&f=" + enc(from) : "") + "&m=" + enc(msg);
   document.getElementById("owner").hidden = false;
-  if (first) document.getElementById("ownerName").textContent = first;
   document.getElementById("share").href = "https://wa.me/?text=" + enc("מחכה לך מתנה 🎁\n" + clean_link);
   document.getElementById("copy").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(clean_link); e.currentTarget.textContent = "הקישור הועתק"; }
