@@ -6,8 +6,13 @@
 <title>כרטיס מתנה · שירנסקי מארח</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:title" content="מחכה לך ערב זוגי 🎁 כרטיס מתנה משירנסקי מארח">
-<meta property="og:description" content="ארוחת שף לזוג, בתפריט אישי שנבנה רק בשבילכם.">
+<meta property="og:url" content="https://gift.shiranski.com/">
+<meta property="og:title" content="קיבלת במתנה ערב זוגי אצל שירנסקי מארח 🎁">
+<meta property="og:description" content="שולחן אחד, שניים, ואני מבשל רק לכם. נשאר לבחור תאריך">
+<meta property="og:image" content="https://gift.shiranski.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0C0B0A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,19 +79,18 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 </main>
 <button class="save" id="save" type="button">שמירת הכרטיס כתמונה</button>
 <script>
-// Link: gift.shiranski.com/?c=<code>&n=<recipient full name>&f=<from, empty = anonymous>&m=<message>
+// Link: gift.shiranski.com/?c=<code> (short; details from n8n). Old long links ?c=&n=&f=&m= still work.
 // From the order window (buyer, right after ordering): ...&o=1&t=<ms>&a=<signing choice>; a containing "אנונימי" hides f
 const q = new URLSearchParams(location.search);
-const clean = (s, max) => (s || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+const clean = (s, max) => String(s || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const code = clean(q.get("c"), 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
-const name = clean(q.get("n"), 30);
-const first = name.split(" ")[0];
+let name = clean(q.get("n"), 30);
 // m is last in the link; read it raw so an "&" inside the message does not cut it
 let rawM = (location.search.split(/[?&]m=/)[1] || "");
 try { rawM = decodeURIComponent(rawM.replace(/\+/g, " ")); } catch (e) { rawM = q.get("m") || ""; }
-const msg = clean(rawM.replace(/[\u2010-\u2015-]/g, " "), 160);
+let msg = clean(rawM.replace(/[‐-―-]/g, " "), 160);
 const anon = /אנונימי/.test(q.get("a") || "");
-const from = anon ? "" : clean(q.get("f"), 30).split(" ")[0];
+let from = anon ? "" : clean(q.get("f"), 30).split(" ")[0];
 // Buyer view only right after ordering: o=1 with a fresh timestamp (t, ms) from the order window.
 // The tab remembers it (sessionStorage); a forwarded or old link always opens as the recipient's card.
 const ownKey = "gift-own-" + code;
@@ -98,28 +102,47 @@ if (q.get("o") === "1" && tOrder && Math.abs(Date.now() - tOrder) < 15 * 60 * 10
   try { sessionStorage.setItem(ownKey, "1"); } catch (e) {}
 }
 
-if (first) {
+function render() {
+  const first = name.split(" ")[0];
   const h = document.getElementById("hi");
   h.textContent = "";
-  h.append(first + ", מחכה לך", document.createElement("br"), "ערב זוגי");
-  document.title = first + ", מחכה לך ערב זוגי";
+  h.append((first ? first + ", " : "") + "מחכה לך", document.createElement("br"), "ערב זוגי");
+  if (first) document.title = first + ", מחכה לך ערב זוגי";
+  if (msg) {
+    document.getElementById("msg").textContent = "״" + msg + "״";
+    document.getElementById("msgbox").hidden = false;
+    if (from) { const f = document.getElementById("from"); f.textContent = "באהבה, " + from; f.hidden = false; }
+  }
+  // "לשריון התאריך" opens the regular event form; hidden fields fill the name and the notes ("code" → הערות)
+  const form = new URL("https://tally.so/r/EkRN1A");
+  if (name) form.searchParams.set("name", name);
+  form.searchParams.set("code", "כרטיס מתנה זוגי" + (code ? " " + code : ""));
+  document.getElementById("book").href = form.toString();
 }
-if (msg) {
-  document.getElementById("msg").textContent = "״" + msg + "״";
-  document.getElementById("msgbox").hidden = false;
-  if (from) { const f = document.getElementById("from"); f.textContent = "באהבה, " + from; f.hidden = false; }
-}
+render();
 
-// "לשריון התאריך" opens the regular event form; hidden fields fill the name and the notes ("code" → הערות)
-const form = new URL("https://tally.so/r/EkRN1A");
-if (name) form.searchParams.set("name", name);
-form.searchParams.set("code", "כרטיס מתנה זוגי" + (code ? " " + code : ""));
-document.getElementById("book").href = form.toString();
+// Short link (only ?c=CODE): name, greeting and signature come from n8n by the code.
+// If n8n does not answer within 8 seconds, the card stays as it is, without a name.
+if (code && !q.get("n") && !q.get("m")) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  fetch("https://n8n.shiranski.com/webhook/gift-card-k7m3x9?c=" + code, {signal: ctl.signal})
+    .then(r => r.json())
+    .then(d => {
+      if (!d || !d.ok) return;
+      name = clean(d.n, 30);
+      msg = clean(String(d.m || "").replace(/[‐-―-]/g, " "), 160);
+      from = clean(d.f, 30).split(" ")[0];
+      render();
+    })
+    .catch(() => {})
+    .finally(() => clearTimeout(timer));
+}
 
 // Buyer view: share the clean link (without o/a) with the recipient
 if (isOwner) {
   const enc = encodeURIComponent;
-  const clean_link = "https://gift.shiranski.com/?c=" + code + "&n=" + enc(name) + (from ? "&f=" + enc(from) : "") + "&m=" + enc(msg);
+  const clean_link = "https://gift.shiranski.com/?c=" + code;
   document.getElementById("owner").hidden = false;
   document.getElementById("share").href = "https://wa.me/?text=" + enc("מישהו אוהב אותך וקנה לך מתנה לארוחת שף אצל שירנסקי מארח 🎁\nנא ללחוץ על הטופס להשלמת הפרטים ושריון התאריך:\n" + clean_link);
   document.getElementById("copy").addEventListener("click", async (e) => {
@@ -142,7 +165,7 @@ document.getElementById("save").addEventListener("click", async (e) => {
     const el = document.getElementById("card");
     const url = await htmlToImage.toPng(el, {pixelRatio: 1080 / el.offsetWidth, backgroundColor: "#0C0B0A"});
     const a = document.createElement("a");
-    a.href = url; a.download = "כרטיס מתנה שירנסקי" + (first ? " " + first : "") + ".png";
+    a.href = url; a.download = "כרטיס מתנה שירנסקי" + (name ? " " + name.split(" ")[0] : "") + ".png";
     document.body.appendChild(a); a.click(); a.remove();
   } catch (err) { alert("לא הצלחתי לשמור. אפשר לצלם את המסך."); }
   b.disabled = false; b.textContent = t;
