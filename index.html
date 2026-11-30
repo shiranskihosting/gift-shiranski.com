@@ -74,7 +74,7 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 <button class="save" id="save" type="button">שמירת הכרטיס כתמונה</button>
 <script>
 // Link: gift.shiranski.com/?c=<code>&n=<recipient full name>&f=<from, empty = anonymous>&m=<message>
-// From the Tally order form (buyer, right after ordering): ...&o=1&a=<signing choice>; a containing "אנונימי" hides f
+// From the order window (buyer, right after ordering): ...&o=1&t=<ms>&a=<signing choice>; a containing "אנונימי" hides f
 const q = new URLSearchParams(location.search);
 const clean = (s, max) => (s || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const code = clean(q.get("c"), 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -86,7 +86,16 @@ try { rawM = decodeURIComponent(rawM.replace(/\+/g, " ")); } catch (e) { rawM = 
 const msg = clean(rawM.replace(/[\u2010-\u2015-]/g, " "), 160);
 const anon = /אנונימי/.test(q.get("a") || "");
 const from = anon ? "" : clean(q.get("f"), 30).split(" ")[0];
-const isOwner = q.get("o") === "1";
+// Buyer view only right after ordering: o=1 with a fresh timestamp (t, ms) from the order window.
+// The tab remembers it (sessionStorage); a forwarded or old link always opens as the recipient's card.
+const ownKey = "gift-own-" + code;
+let isOwner = false;
+try { isOwner = sessionStorage.getItem(ownKey) === "1"; } catch (e) {}
+const tOrder = Number(q.get("t") || 0);
+if (q.get("o") === "1" && tOrder && Math.abs(Date.now() - tOrder) < 15 * 60 * 1000) {
+  isOwner = true;
+  try { sessionStorage.setItem(ownKey, "1"); } catch (e) {}
+}
 
 if (first) {
   const h = document.getElementById("hi");
@@ -120,6 +129,7 @@ if (isOwner) {
 }
 
 // Save the card as a PNG (1080 wide) for WhatsApp or the gallery
+if (!isOwner) document.getElementById("save").hidden = true;
 document.getElementById("save").addEventListener("click", async (e) => {
   const b = e.currentTarget; b.disabled = true; const t = b.textContent; b.textContent = "מכין תמונה…";
   try {

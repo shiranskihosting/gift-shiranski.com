@@ -142,7 +142,7 @@ export default function GiftOrder(props: Props) {
             })
             if (!r.ok) throw new Error(String(r.status))
             const enc = encodeURIComponent
-            window.location.href = cardBase + "?o=1&c=" + code + "&n=" + enc(to) + "&f=" + enc(buyer) + "&a=" + enc(f.sign) + "&m=" + enc(msg)
+            window.location.href = cardBase + "?o=1&t=" + Date.now() + "&c=" + code + "&n=" + enc(to) + "&f=" + enc(buyer) + "&a=" + enc(f.sign) + "&m=" + enc(msg)
         } catch (x) {
             setBusy(false)
             setErr("משהו לא עבר. אפשר לנסות שוב, או לכתוב לי בוואטסאפ.")
