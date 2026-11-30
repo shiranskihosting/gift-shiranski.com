@@ -42,9 +42,22 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 .save{margin-top:18px;background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;
   padding:10px 20px;min-height:44px;cursor:pointer}
 .save[disabled]{opacity:.6}
+.owner{width:100%;max-width:440px;text-align:center;margin-bottom:16px;padding:16px 14px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
+.owner-t{font-family:'Frank Ruhl Libre',serif;font-size:22px;font-weight:700}
+.owner-s,.owner-pay{font-size:14px;line-height:1.5;color:var(--muted);max-width:340px}
+.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 26px;background:var(--gold);color:#14110E;font-weight:700;text-decoration:none;border-radius:2px}
+.copy{background:none;border:none;color:var(--gold);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer}
+.wa:focus-visible,.copy:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
+<section class="owner" id="owner" hidden>
+  <p class="owner-t">תודה! הכרטיס מוכן 🎁</p>
+  <p class="owner-s">זה מה ש<span id="ownerName">מקבל המתנה</span> יראה. אפשר לשלוח לו את הקישור בוואטסאפ או לשמור את הכרטיס כתמונה.</p>
+  <a class="wa" id="share" href="#" target="_blank" rel="noopener">שליחת הכרטיס בוואטסאפ</a>
+  <button class="copy" id="copy" type="button">העתקת הקישור</button>
+  <p class="owner-pay">התשלום על הערב יתואם איתך ישירות, אחרי הערב.</p>
+</section>
 <main class="card" id="card">
   <div class="frame">
     <div class="brand">שירנסקי מארח</div>
@@ -63,14 +76,20 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 </main>
 <button class="save" id="save" type="button">שמירת הכרטיס כתמונה</button>
 <script>
-// Link: gift.shiranski.com/?c=<code>&n=<recipient full name>&m=<message>&f=<from, empty = anonymous>
+// Link: gift.shiranski.com/?c=<code>&n=<recipient full name>&f=<from, empty = anonymous>&m=<message>
+// From the Tally order form (buyer, right after ordering): ...&o=1&a=<signing choice>; a containing "אנונימי" hides f
 const q = new URLSearchParams(location.search);
 const clean = (s, max) => (s || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const code = clean(q.get("c"), 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
 const name = clean(q.get("n"), 30);
 const first = name.split(" ")[0];
-const msg = clean(q.get("m"), 160);
-const from = clean(q.get("f"), 30);
+// m is last in the link; read it raw so an "&" inside the message does not cut it
+let rawM = (location.search.split(/[?&]m=/)[1] || "");
+try { rawM = decodeURIComponent(rawM.replace(/\+/g, " ")); } catch (e) { rawM = q.get("m") || ""; }
+const msg = clean(rawM.replace(/[\u2010-\u2015-]/g, " "), 160);
+const anon = /אנונימי/.test(q.get("a") || "");
+const from = anon ? "" : clean(q.get("f"), 30).split(" ")[0];
+const isOwner = q.get("o") === "1";
 
 if (first) {
   const h = document.getElementById("hi");
@@ -90,6 +109,20 @@ const form = new URL("https://tally.so/r/EkRN1A");
 if (name) form.searchParams.set("name", name);
 form.searchParams.set("code", "כרטיס מתנה זוגי" + (code ? " " + code : ""));
 document.getElementById("book").href = form.toString();
+
+// Buyer view: share the clean link (without o/a) with the recipient
+if (isOwner) {
+  const enc = encodeURIComponent;
+  const clean_link = "https://gift.shiranski.com/?c=" + code + "&n=" + enc(name) + (from ? "&f=" + enc(from) : "") + "&m=" + enc(msg);
+  document.getElementById("owner").hidden = false;
+  if (first) document.getElementById("ownerName").textContent = first;
+  document.getElementById("share").href = "https://wa.me/?text=" + enc("מחכה לך מתנה 🎁\n" + clean_link);
+  document.getElementById("copy").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(clean_link); e.currentTarget.textContent = "הקישור הועתק"; }
+    catch (err) { prompt("הקישור לכרטיס:", clean_link); }
+  });
+  history.replaceState(null, "", clean_link.replace("https://gift.shiranski.com", ""));
+}
 
 // Save the card as a PNG (1080 wide) for WhatsApp or the gallery
 document.getElementById("save").addEventListener("click", async (e) => {
