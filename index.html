@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כרטיס מתנה · שירנסקי מארח</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="מחכה לך ערב זוגי 🎁 כרטיס מתנה משירנסקי מארח">
+<meta property="og:description" content="ארוחת שף לזוג, בתפריט אישי שנבנה רק בשבילכם.">
+<meta name="theme-color" content="#0C0B0A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* כרטיס מתנה זוגי, גרסה 1 "שחור אבן" (Figma: שירנסקי – כרטיס מתנה זוגי), 30.11.2026 */
+:root{
+  --bg1:#24211E; --bg2:#0C0B0A; --ink:#F3EBDD; --muted:#BFB3A3;
+  --gold:#C9A55A; --line:rgba(184,145,63,.45); --wine:#8C2F39; --btn-ink:#F6EFE4;
+}
+*{margin:0;box-sizing:border-box}
+html,body{background:var(--bg2);color:var(--ink);font-family:Assistant,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 28px}
+.card{width:100%;max-width:440px;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(ellipse 90% 75% at 50% 45%,var(--bg1) 0%,var(--bg2) 100%)}
+.frame{width:100%;height:100%;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:22px 18px;gap:12px}
+.brand{font-size:12px;font-weight:600;letter-spacing:.3em;color:var(--muted)}
+.rule{width:36px;height:1px;background:var(--gold)}
+.kicker{font-size:14px;letter-spacing:.2em;color:var(--gold)}
+h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1.12;word-break:break-word}
+.sub{font-size:15px;line-height:1.45;color:var(--muted);max-width:320px}
+.msg{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.msg p{font-family:'Frank Ruhl Libre',serif;font-size:16px;line-height:1.45;white-space:pre-line;word-break:break-word}
+.msg .from{font-size:13px;font-weight:600;color:var(--gold)}
+.btn{display:inline-block;margin-top:2px;padding:12px 34px;min-height:44px;background:var(--wine);color:var(--btn-ink);
+  font-size:16px;font-weight:700;text-decoration:none;border-radius:2px}
+.btn:focus-visible,.save:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.code{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.code b{color:var(--ink);font-weight:600;letter-spacing:.08em}
+.terms{font-size:11px;font-weight:300;line-height:1.4;color:var(--muted);opacity:.85;max-width:320px}
+.save{margin-top:18px;background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;
+  padding:10px 20px;min-height:44px;cursor:pointer}
+.save[disabled]{opacity:.6}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="frame">
+    <div class="brand">שירנסקי מארח</div>
+    <div class="rule" aria-hidden="true"></div>
+    <div class="kicker">כרטיס מתנה</div>
+    <h1 id="hi">מחכה לך<br>ערב זוגי</h1>
+    <p class="sub">ארוחת שף לזוג, בתפריט אישי שנבנה רק בשבילכם</p>
+    <div class="msg" id="msgbox" hidden>
+      <p id="msg"></p>
+      <div class="from" id="from" hidden></div>
+    </div>
+    <a class="btn" id="book" href="https://tally.so/r/EkRN1A" target="_blank" rel="noopener">לשריון התאריך</a>
+    <div class="code" id="codeline" hidden>gift.shiranski.com · קוד מתנה <b id="code"></b></div>
+    <p class="terms">לארוחה זוגית אחת, ללא הגבלת זמן, בתיאום מראש עם שירנסקי מארח.</p>
+  </div>
+</main>
+<button class="save" id="save" type="button">שמירת הכרטיס כתמונה</button>
+<script>
+// Link: gift.shiranski.com/?c=<code>&n=<recipient full name>&m=<message>&f=<from, empty = anonymous>
+const q = new URLSearchParams(location.search);
+const clean = (s, max) => (s || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+const code = clean(q.get("c"), 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
+const name = clean(q.get("n"), 30);
+const first = name.split(" ")[0];
+const msg = clean(q.get("m"), 160);
+const from = clean(q.get("f"), 30);
+
+if (first) {
+  const h = document.getElementById("hi");
+  h.textContent = "";
+  h.append(first + ", מחכה לך", document.createElement("br"), "ערב זוגי");
+  document.title = first + ", מחכה לך ערב זוגי";
+}
+if (msg) {
+  document.getElementById("msg").textContent = "״" + msg + "״";
+  document.getElementById("msgbox").hidden = false;
+  if (from) { const f = document.getElementById("from"); f.textContent = "באהבה, " + from; f.hidden = false; }
+}
+if (code) { document.getElementById("code").textContent = code; document.getElementById("codeline").hidden = false; }
+
+// "לשריון התאריך" opens the regular event form; hidden fields fill the name and the notes ("code" → הערות)
+const form = new URL("https://tally.so/r/EkRN1A");
+if (name) form.searchParams.set("name", name);
+form.searchParams.set("code", "כרטיס מתנה זוגי" + (code ? " " + code : ""));
+document.getElementById("book").href = form.toString();
+
+// Save the card as a PNG (1080 wide) for WhatsApp or the gallery
+document.getElementById("save").addEventListener("click", async (e) => {
+  const b = e.currentTarget; b.disabled = true; const t = b.textContent; b.textContent = "מכין תמונה…";
+  try {
+    if (!window.htmlToImage) await new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+      s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+    const el = document.getElementById("card");
+    const url = await htmlToImage.toPng(el, {pixelRatio: 1080 / el.offsetWidth, backgroundColor: "#0C0B0A"});
+    const a = document.createElement("a");
+    a.href = url; a.download = "כרטיס מתנה שירנסקי" + (first ? " " + first : "") + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (err) { alert("לא הצלחתי לשמור. אפשר לצלם את המסך."); }
+  b.disabled = false; b.textContent = t;
+});
+</script>
+</body>
+</html>
