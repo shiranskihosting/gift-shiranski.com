@@ -36,8 +36,6 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
 .btn{display:inline-block;margin-top:2px;padding:12px 34px;min-height:44px;background:var(--wine);color:var(--btn-ink);
   font-size:16px;font-weight:700;text-decoration:none;border-radius:2px}
 .btn:focus-visible,.save:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.code{font-size:12px;color:var(--muted);letter-spacing:.04em}
-.code b{color:var(--ink);font-weight:600;letter-spacing:.08em}
 .terms{font-size:11px;font-weight:300;line-height:1.4;color:var(--muted);opacity:.85;max-width:320px}
 .save{margin-top:18px;background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;
   padding:10px 20px;min-height:44px;cursor:pointer}
@@ -70,7 +68,6 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(30px,9vw
       <div class="from" id="from" hidden></div>
     </div>
     <a class="btn" id="book" href="https://tally.so/r/EkRN1A" target="_blank" rel="noopener">לשריון התאריך</a>
-    <div class="code" id="codeline" hidden>gift.shiranski.com · קוד מתנה <b id="code"></b></div>
     <p class="terms">לארוחה זוגית אחת, ללא הגבלת זמן, בתיאום מראש עם שירנסקי מארח.</p>
   </div>
 </main>
@@ -102,7 +99,6 @@ if (msg) {
   document.getElementById("msgbox").hidden = false;
   if (from) { const f = document.getElementById("from"); f.textContent = "באהבה, " + from; f.hidden = false; }
 }
-if (code) { document.getElementById("code").textContent = code; document.getElementById("codeline").hidden = false; }
 
 // "לשריון התאריך" opens the regular event form; hidden fields fill the name and the notes ("code" → הערות)
 const form = new URL("https://tally.so/r/EkRN1A");
