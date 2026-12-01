@@ -6,7 +6,6 @@
 <title>מזל טוב! מתנה משירנסקי מארח</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://gift.shiranski.com/birthday/">
 <meta property="og:title" content="מזל טוב! מחכה לך מתנה משירנסקי מארח 🎉">
 <meta property="og:description" content="הטבה של ₪150 לארוחה זוגית אצלי, או ₪40 לכל סועד בערב עם חברים">
 <meta property="og:image" content="https://gift.shiranski.com/birthday/og.jpg">
@@ -136,11 +135,16 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:clamp(32px,10v
 // Tracking: Apps Script web app on the sheet "מעקב ברכות יום הולדת – שירנסקי מארח" (code: tools/birthday-apps-script.gs)
 const TRACK_URL = "https://script.google.com/macros/s/AKfycbwN-o3pfSabA4FTw00DnQKTVXRWtkgwG1fuRkbwpvgE7BaaGb_Jx7BzDvD8bhfnemRh/exec";
 const q = new URLSearchParams(location.search);
-// Short form: ?<full name with + for spaces>.<DDMM>  e.g. ?ענבל+כהן.1110
-if (!q.has("n") && location.search.length > 1 && !/^fbclid=/i.test(location.search.slice(1))) {
-  // Facebook and others append "&fbclid=..." to shared links: keep only the part before the first "&"
-  let raw = location.search.slice(1).split("&")[0].replace(/\+/g, " ");
+// Short code (from 1.12.2026): ?c=<7 chars>. The name and send date come from n8n by the code
+// (workflow "שירנסקי – שליפת כרטיס יום הולדת לפי קוד"); if n8n does not answer, the card opens without a name.
+const BD_LOOKUP = "https://n8n.shiranski.com/webhook/bday-card-p4w8n2?c=";
+const codeQ = (q.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+// Old form: ?<full name with + for spaces>.<DDMM>  e.g. ?ענבל+כהן.1110 (still works)
+if (!codeQ && !q.has("n") && location.search.length > 1 && !/^fbclid=/i.test(location.search.slice(1))) {
+  // Decode first: Facebook sometimes sends "&fbclid=..." encoded as %26, so split only after decoding
+  let raw = location.search.slice(1).replace(/\+/g, " ");
   try { raw = decodeURIComponent(raw); } catch (e) {}
+  raw = raw.split("&")[0];
   const m = raw.match(/^(.*?)[.\s](\d{2})(\d{2})$/);
   if (m) {
     const now = new Date(), d = +m[2], mo = +m[3];
@@ -152,6 +156,14 @@ if (!q.has("n") && location.search.length > 1 && !/^fbclid=/i.test(location.sear
     q.set("n", raw);
   }
 }
+
+// Until the card has its name (short code still loading), the booking button waits, so the form opens with the name filled and the click is tracked
+const bookBtn = document.getElementById("book");
+if (codeQ) { bookBtn.style.pointerEvents = "none"; bookBtn.style.opacity = ".55"; bookBtn.setAttribute("aria-disabled", "true"); }
+
+function start() {
+bookBtn.style.pointerEvents = ""; bookBtn.style.opacity = ""; bookBtn.removeAttribute("aria-disabled");
+
 // n = full name (as in the tracking sheet); the card shows the first name only
 const name = (q.get("n") || "").replace(/[<>\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
 const first = name.split(" ")[0];
@@ -184,7 +196,7 @@ form.searchParams.set("code", "מתנת יום הולדת: ₪150 זוגי / ₪
 document.getElementById("book").href = form.toString();
 
 function track(action) {
-  if (!TRACK_URL) return;
+  if (!TRACK_URL || !name) return;
   try {
     fetch(TRACK_URL, {method: "POST", mode: "no-cors", keepalive: true,
       headers: {"Content-Type": "text/plain;charset=utf-8"},
@@ -193,6 +205,19 @@ function track(action) {
 }
 track("כניסה");
 document.getElementById("book").addEventListener("click", () => track("תיאום"));
+}
+
+if (codeQ) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  fetch(BD_LOOKUP + codeQ, {signal: ctl.signal})
+    .then(r => r.json())
+    .then(d => { if (d && d.ok) { q.set("n", String(d.n || "")); if (/^\d{8}$/.test(d.s || "")) q.set("s", d.s); } })
+    .catch(() => {})
+    .finally(() => { clearTimeout(timer); start(); });
+} else {
+  start();
+}
 </script>
 </body>
 </html>
